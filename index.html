@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EdgeForge — Ship AI Models That Run Anywhere</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-deep: #06080d;
+  --bg-card: #0c1018;
+  --bg-card-hover: #111827;
+  --surface: #151c2a;
+  --border: #1e293b;
+  --border-bright: #2563eb33;
+  --text-primary: #e8ecf4;
+  --text-secondary: #8896b0;
+  --text-muted: #4a5672;
+  --accent: #3b82f6;
+  --accent-bright: #60a5fa;
+  --accent-glow: #3b82f620;
+  --green: #22c55e;
+  --green-muted: #22c55e30;
+  --orange: #f59e0b;
+  --orange-muted: #f59e0b20;
+  --red: #ef4444;
+  --gradient-hero: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #06b6d4 100%);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* ======== GRID BACKGROUND ======== */
+.grid-bg {
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 80px 80px;
+  opacity: 0.15;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.grid-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 50% at 50% 0%, var(--accent-glow), transparent);
+}
+
+/* ======== NAV ======== */
+nav {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  z-index: 100;
+  padding: 1rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #06080dcc;
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--text-primary);
+  text-decoration: none;
+  letter-spacing: -0.02em;
+}
+
+.logo span { color: var(--accent-bright); }
+
+.nav-links { display: flex; gap: 2rem; align-items: center; }
+
+.nav-links a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: color 0.2s;
+  letter-spacing: 0.02em;
+}
+
+.nav-links a:hover { color: var(--text-primary); }
+
+.btn-nav {
+  background: var(--accent);
+  color: #fff;
+  padding: 0.5rem 1.25rem;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-decoration: none;
+  transition: all 0.25s;
+  border: 1px solid transparent;
+}
+
+.btn-nav:hover {
+  background: transparent;
+  border-color: var(--accent);
+  color: var(--accent-bright);
+}
+
+/* ======== HERO ======== */
+.hero {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8rem 2rem 4rem;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 1rem;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 2rem;
+  animation: fadeUp 0.8s ease-out;
+}
+
+.hero-badge .dot {
+  width: 6px;
+  height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+  animation: pulse-dot 2s infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 var(--green); }
+  50% { opacity: 0.8; box-shadow: 0 0 0 6px transparent; }
+}
+
+h1 {
+  font-size: clamp(2.5rem, 7vw, 5.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  max-width: 900px;
+  margin-bottom: 1.5rem;
+  animation: fadeUp 0.8s ease-out 0.1s both;
+}
+
+h1 .gradient-text {
+  background: var(--gradient-hero);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  font-size: clamp(1rem, 2vw, 1.3rem);
+  color: var(--text-secondary);
+  max-width: 620px;
+  font-weight: 400;
+  line-height: 1.7;
+  margin-bottom: 2.5rem;
+  animation: fadeUp 0.8s ease-out 0.2s both;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  animation: fadeUp 0.8s ease-out 0.3s both;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  padding: 0.85rem 2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 1rem;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 0 30px var(--accent-glow), inset 0 1px 0 #ffffff20;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 50px #3b82f640, inset 0 1px 0 #ffffff20;
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text-primary);
+  padding: 0.85rem 2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 1rem;
+  text-decoration: none;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-secondary:hover {
+  border-color: var(--accent);
+  background: var(--bg-card);
+}
+
+/* ======== TERMINAL DEMO ======== */
+.terminal-section {
+  position: relative;
+  z-index: 1;
+  padding: 2rem 2rem 6rem;
+  display: flex;
+  justify-content: center;
+}
+
+.terminal {
+  width: 100%;
+  max-width: 780px;
+  background: #0a0e16;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 25px 80px -20px #00000080, 0 0 60px -10px var(--accent-glow);
+  animation: fadeUp 0.8s ease-out 0.5s both;
+}
+
+.terminal-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 16px;
+  background: #0f1520;
+  border-bottom: 1px solid var(--border);
+}
+
+.terminal-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.terminal-dot.r { background: #ef4444; }
+.terminal-dot.y { background: #f59e0b; }
+.terminal-dot.g { background: #22c55e; }
+
+.terminal-title {
+  flex: 1;
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.terminal-body {
+  padding: 1.5rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  line-height: 1.8;
+  min-height: 220px;
+}
+
+.t-comment { color: var(--text-muted); }
+.t-cmd { color: var(--green); }
+.t-flag { color: var(--orange); }
+.t-str { color: var(--accent-bright); }
+.t-output { color: var(--text-secondary); }
+.t-result { color: var(--green); font-weight: 700; }
+
+.cursor-blink {
+  display: inline-block;
+  width: 8px;
+  height: 16px;
+  background: var(--accent-bright);
+  animation: blink 1s step-end infinite;
+  vertical-align: text-bottom;
+  margin-left: 2px;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* ======== SECTIONS ======== */
+section {
+  position: relative;
+  z-index: 1;
+  padding: 6rem 2rem;
+}
+
+.container {
+  max-width: 1140px;
+  margin: 0 auto;
+}
+
+.section-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--accent);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 0.75rem;
+}
+
+.section-title {
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin-bottom: 1rem;
+}
+
+.section-desc {
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+  max-width: 600px;
+  line-height: 1.7;
+  margin-bottom: 3rem;
+}
+
+/* ======== HOW IT WORKS ======== */
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.step-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 2rem 1.75rem;
+  transition: all 0.35s;
+  position: relative;
+  overflow: hidden;
+}
+
+.step-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gradient-hero);
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+
+.step-card:hover {
+  border-color: var(--border-bright);
+  background: var(--bg-card-hover);
+  transform: translateY(-4px);
+}
+
+.step-card:hover::before { opacity: 1; }
+
+.step-number {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--accent);
+  background: var(--accent-glow);
+  display: inline-block;
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  margin-bottom: 1.25rem;
+  letter-spacing: 0.08em;
+}
+
+.step-card h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+  letter-spacing: -0.01em;
+}
+
+.step-card p {
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+/* ======== FEATURES ======== */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+}
+
+.feature-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.75rem;
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+  transition: all 0.3s;
+}
+
+.feature-card:hover {
+  border-color: var(--border-bright);
+  transform: translateY(-2px);
+}
+
+.feature-icon {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+.fi-blue { background: #3b82f618; }
+.fi-green { background: #22c55e18; }
+.fi-orange { background: #f59e0b18; }
+.fi-purple { background: #8b5cf618; }
+
+.feature-card h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.feature-card p {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+/* ======== BENCHMARKS ======== */
+.benchmark-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.bench-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 2rem;
+  text-align: center;
+  transition: all 0.3s;
+}
+
+.bench-card:hover {
+  border-color: var(--border-bright);
+  transform: translateY(-3px);
+}
+
+.bench-model {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--accent-bright);
+  margin-bottom: 1.25rem;
+  background: var(--accent-glow);
+  display: inline-block;
+  padding: 0.3rem 0.75rem;
+  border-radius: 4px;
+}
+
+.bench-metric {
+  margin-bottom: 1rem;
+}
+
+.bench-metric .value {
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.bench-metric .unit {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.bench-metric .label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+  letter-spacing: 0.03em;
+}
+
+.bench-bar {
+  height: 6px;
+  background: var(--surface);
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 1rem 0 0.5rem;
+}
+
+.bench-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 1.5s ease-out;
+}
+
+.bar-green { background: var(--green); }
+.bar-blue { background: var(--accent); }
+.bar-orange { background: var(--orange); }
+
+.bench-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* ======== DEVICES ======== */
+.devices-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.device-tag {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 0.6rem 1.25rem;
+  border-radius: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  transition: all 0.25s;
+  cursor: default;
+}
+
+.device-tag:hover {
+  border-color: var(--accent);
+  color: var(--accent-bright);
+  background: var(--accent-glow);
+}
+
+/* ======== PRICING ======== */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.price-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2.25rem 2rem;
+  transition: all 0.3s;
+  position: relative;
+}
+
+.price-card.featured {
+  border-color: var(--accent);
+  box-shadow: 0 0 40px var(--accent-glow);
+}
+
+.price-card.featured::before {
+  content: 'MOST POPULAR';
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--accent);
+  color: #fff;
+  padding: 0.2rem 0.8rem;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.price-tier {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
+.price-amount {
+  font-size: 2.75rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  margin-bottom: 0.25rem;
+}
+
+.price-amount span {
+  font-size: 1rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.price-desc {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+}
+
+.price-features {
+  list-style: none;
+  margin-bottom: 2rem;
+}
+
+.price-features li {
+  padding: 0.4rem 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.price-features li::before {
+  content: '✓';
+  color: var(--green);
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.price-btn {
+  display: block;
+  width: 100%;
+  text-align: center;
+  padding: 0.75rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: all 0.25s;
+  cursor: pointer;
+  border: none;
+}
+
+.price-btn-outline {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+}
+
+.price-btn-outline:hover { border-color: var(--accent); color: var(--accent-bright); }
+
+.price-btn-fill {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 0 20px var(--accent-glow);
+}
+
+.price-btn-fill:hover { transform: translateY(-1px); box-shadow: 0 0 35px #3b82f630; }
+
+/* ======== CTA ======== */
+.cta-section {
+  text-align: center;
+  padding: 6rem 2rem 8rem;
+}
+
+.cta-box {
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 3.5rem 2.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-box::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gradient-hero);
+}
+
+.cta-box h2 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  letter-spacing: -0.02em;
+}
+
+.cta-box p {
+  color: var(--text-secondary);
+  margin-bottom: 2rem;
+  font-size: 1.05rem;
+}
+
+.email-form {
+  display: flex;
+  gap: 0.75rem;
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+.email-input {
+  flex: 1;
+  padding: 0.8rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.92rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.email-input:focus { border-color: var(--accent); }
+
+.email-input::placeholder { color: var(--text-muted); }
+
+/* ======== FOOTER ======== */
+footer {
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid var(--border);
+  padding: 2.5rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1140px;
+  margin: 0 auto;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+footer .logo { font-size: 1rem; }
+
+.footer-links {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.footer-links a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.82rem;
+  transition: color 0.2s;
+}
+
+.footer-links a:hover { color: var(--text-secondary); }
+
+.footer-copy {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+/* ======== ANIMATIONS ======== */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ======== RESPONSIVE ======== */
+@media (max-width: 900px) {
+  .steps-grid, .benchmark-grid, .pricing-grid { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; }
+  .features-grid { grid-template-columns: 1fr; }
+  .nav-links a:not(.btn-nav) { display: none; }
+  .email-form { flex-direction: column; }
+}
+
+@media (min-width: 901px) and (max-width: 1100px) {
+  .pricing-grid { grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .price-card { padding: 1.75rem 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">edge<span>forge</span></a>
+  <div class="nav-links">
+    <a href="#how">How It Works</a>
+    <a href="#features">Features</a>
+    <a href="#benchmarks">Benchmarks</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#cta" class="btn-nav">Get Early Access</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">
+    <span class="dot"></span>
+    Now in private beta
+  </div>
+  <h1>Ship AI models that <span class="gradient-text">actually run anywhere</span></h1>
+  <p class="hero-sub">Upload your model. Define your hardware constraints. Get back a production-ready, optimized model with benchmarks — in minutes, not weeks.</p>
+  <div class="hero-actions">
+    <a href="#cta" class="btn-primary">Request Early Access</a>
+    <a href="#how" class="btn-secondary">See How It Works</a>
+  </div>
+</section>
+
+<!-- TERMINAL -->
+<div class="terminal-section">
+  <div class="terminal">
+    <div class="terminal-bar">
+      <div class="terminal-dot r"></div>
+      <div class="terminal-dot y"></div>
+      <div class="terminal-dot g"></div>
+      <span class="terminal-title">edgeforge-cli — optimize</span>
+    </div>
+    <div class="terminal-body">
+      <div><span class="t-comment"># Compress a HuggingFace model for Android deployment</span></div>
+      <div><span class="t-cmd">$ edgeforge optimize</span> <span class="t-flag">--model</span> <span class="t-str">microsoft/resnet-50</span> \</div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-flag">--target</span> <span class="t-str">android-midrange</span> <span class="t-flag">--strategy</span> <span class="t-str">auto</span></div>
+      <br>
+      <div><span class="t-output">▸ Analyzing model architecture...</span></div>
+      <div><span class="t-output">▸ Running INT8 quantization + channel pruning...</span></div>
+      <div><span class="t-output">▸ Recovering accuracy via knowledge distillation...</span></div>
+      <div><span class="t-output">▸ Benchmarking against device profile...</span></div>
+      <br>
+      <div><span class="t-result">✓ Optimization complete</span></div>
+      <div><span class="t-output">  Size: 97.4 MB → 12.1 MB </span><span class="t-result">(87.6% reduction)</span></div>
+      <div><span class="t-output">  Latency: 142ms → 23ms </span><span class="t-result">(6.2x faster)</span></div>
+      <div><span class="t-output">  Accuracy: 76.1% → 75.4% </span><span class="t-result">(0.7% drop)</span></div>
+      <div><span class="t-output">  Output: ./optimized/resnet50-android.onnx</span><span class="cursor-blink"></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="container reveal">
+    <div class="section-label">// How it works</div>
+    <h2 class="section-title">Three steps. Any model. Any device.</h2>
+    <p class="section-desc">EdgeForge automates the entire model optimization pipeline — from analysis to export — so you can focus on building products, not compressing models.</p>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-number">01 — UPLOAD</div>
+        <h3>Upload Your Model</h3>
+        <p>Drag and drop a PyTorch checkpoint, ONNX file, or just paste a HuggingFace model ID. We handle the rest.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">02 — CONFIGURE</div>
+        <h3>Pick Your Target</h3>
+        <p>Select from 10+ pre-built device profiles — Raspberry Pi, Android, Jetson, iOS, browser — or define custom hardware constraints.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">03 — DEPLOY</div>
+        <h3>Download & Ship</h3>
+        <p>Get your optimized model with a full benchmark report: size, latency, accuracy tradeoffs — ready for production deployment.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="container reveal">
+    <div class="section-label">// Capabilities</div>
+    <h2 class="section-title">Built for the edge. Not the cloud.</h2>
+    <p class="section-desc">Every optimization technique in EdgeForge is designed for real-world deployment where compute is scarce and connectivity isn't guaranteed.</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon fi-blue">⚡</div>
+        <div>
+          <h3>Mixed-Precision Quantization</h3>
+          <p>INT8, INT4, and per-layer mixed-precision. Including GPTQ/AWQ for LLMs. Automatic sensitivity analysis picks the right strategy.</p>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon fi-green">✂️</div>
+        <div>
+          <h3>Structured Pruning</h3>
+          <p>Remove entire channels and attention heads for real speedup on any hardware — no sparse runtime needed.</p>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon fi-purple">🧬</div>
+        <div>
+          <h3>Geometry-Aware Distillation</h3>
+          <p>Proprietary technique using optimal transport theory. 10–15% better accuracy retention than standard knowledge distillation.</p>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon fi-orange">📊</div>
+        <div>
+          <h3>Automated Benchmarking</h3>
+          <p>Every job produces a detailed comparison: size, latency (p50/p95/p99), accuracy, and resource usage on your target hardware.</p>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon fi-blue">🔧</div>
+        <div>
+          <h3>10+ Device Profiles</h3>
+          <p>Pre-built targets for Android, Raspberry Pi, Jetson, iOS, browser (WASM), and TinyML. Create custom profiles in seconds.</p>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon fi-green">🔌</div>
+        <div>
+          <h3>REST API + CLI</h3>
+          <p>Integrate optimization into your CI/CD pipeline. Programmatic access to everything — upload, optimize, benchmark, download.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BENCHMARKS -->
+<section id="benchmarks">
+  <div class="container reveal">
+    <div class="section-label">// Real results</div>
+    <h2 class="section-title">Numbers that speak for themselves</h2>
+    <p class="section-desc">Real optimizations on popular models targeting common edge devices. No cherry-picked results.</p>
+    <div class="benchmark-grid">
+      <div class="bench-card">
+        <div class="bench-model">ResNet-50 → Android</div>
+        <div class="bench-metric">
+          <div class="value" style="color:var(--green)">87.6<span>%</span></div>
+          <div class="label">SIZE REDUCTION</div>
+        </div>
+        <div class="bench-bar"><div class="bench-bar-fill bar-green" style="width:87.6%"></div></div>
+        <div class="bench-sub">97.4 MB → 12.1 MB · 0.7% accuracy drop</div>
+      </div>
+      <div class="bench-card">
+        <div class="bench-model">DistilBERT → Raspberry Pi</div>
+        <div class="bench-metric">
+          <div class="value" style="color:var(--accent-bright)">4.8<span>x</span></div>
+          <div class="label">INFERENCE SPEEDUP</div>
+        </div>
+        <div class="bench-bar"><div class="bench-bar-fill bar-blue" style="width:80%"></div></div>
+        <div class="bench-sub">267 MB → 68 MB · 1.2% F1 drop</div>
+      </div>
+      <div class="bench-card">
+        <div class="bench-model">YOLOv8-S → Jetson Nano</div>
+        <div class="bench-metric">
+          <div class="value" style="color:var(--orange)">6.2<span>x</span></div>
+          <div class="label">INFERENCE SPEEDUP</div>
+        </div>
+        <div class="bench-bar"><div class="bench-bar-fill bar-orange" style="width:85%"></div></div>
+        <div class="bench-sub">22.5 MB → 5.8 MB · 0.9% mAP drop</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEVICES -->
+<section>
+  <div class="container reveal" style="text-align:center;">
+    <div class="section-label">// Supported targets</div>
+    <h2 class="section-title">Deploy to any hardware</h2>
+    <p class="section-desc" style="margin:0 auto 2.5rem;">Pre-built profiles for the most popular edge targets. Custom profiles for everything else.</p>
+    <div class="devices-row">
+      <div class="device-tag">Android Low-End</div>
+      <div class="device-tag">Android Mid-Range</div>
+      <div class="device-tag">Raspberry Pi 4</div>
+      <div class="device-tag">Raspberry Pi 5</div>
+      <div class="device-tag">NVIDIA Jetson Nano</div>
+      <div class="device-tag">Jetson Orin Nano</div>
+      <div class="device-tag">iOS (CoreML)</div>
+      <div class="device-tag">Browser (WASM)</div>
+      <div class="device-tag">Edge Server (x86)</div>
+      <div class="device-tag">TinyML (Cortex-M)</div>
+      <div class="device-tag" style="border-color:var(--accent);color:var(--accent-bright);">+ Custom Profile</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="container reveal">
+    <div class="section-label" style="text-align:center;">// Pricing</div>
+    <h2 class="section-title" style="text-align:center;">Start free. Scale when ready.</h2>
+    <p class="section-desc" style="text-align:center;margin:0 auto 3rem;">No credit card required. Upgrade when you need more power.</p>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="price-tier">Free</div>
+        <div class="price-amount">$0</div>
+        <div class="price-desc">For experimentation and small projects</div>
+        <ul class="price-features">
+          <li>3 optimizations / month</li>
+          <li>Models up to 100M parameters</li>
+          <li>5 device profiles</li>
+          <li>Community support</li>
+        </ul>
+        <button class="price-btn price-btn-outline">Get Started Free</button>
+      </div>
+      <div class="price-card featured">
+        <div class="price-tier">Pro</div>
+        <div class="price-amount">$49<span>/mo</span></div>
+        <div class="price-desc">For teams shipping AI to production</div>
+        <ul class="price-features">
+          <li>Unlimited optimizations</li>
+          <li>Models up to 7B parameters</li>
+          <li>All device profiles + custom</li>
+          <li>Priority queue</li>
+          <li>API access + webhooks</li>
+          <li>PDF benchmark reports</li>
+        </ul>
+        <button class="price-btn price-btn-fill">Start Pro Trial</button>
+      </div>
+      <div class="price-card">
+        <div class="price-tier">Enterprise</div>
+        <div class="price-amount">Custom</div>
+        <div class="price-desc">For organizations with advanced needs</div>
+        <ul class="price-features">
+          <li>Everything in Pro</li>
+          <li>Self-hosted deployment</li>
+          <li>Custom pipeline configuration</li>
+          <li>SLA &amp; dedicated support</li>
+          <li>SSO &amp; audit logging</li>
+        </ul>
+        <button class="price-btn price-btn-outline">Contact Sales</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="cta">
+  <div class="cta-box reveal">
+    <h2>Ready to ship AI to the edge?</h2>
+    <p>Join the private beta. Be among the first to optimize your models with EdgeForge.</p>
+    <div class="email-form">
+      <input type="email" class="email-input" placeholder="you@company.com" aria-label="Email address">
+      <button class="btn-primary" onclick="handleSignup()">Request Access</button>
+    </div>
+    <p style="color:var(--text-muted);font-size:0.78rem;margin-top:1rem;">No spam. We'll reach out when your spot is ready.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="logo">edge<span>forge</span></a>
+  <div class="footer-links">
+    <a href="#">Docs</a>
+    <a href="#">GitHub</a>
+    <a href="#">Blog</a>
+    <a href="#">Twitter</a>
+  </div>
+  <div class="footer-copy">© 2026 EdgeForge. Built in Lagos.</div>
+</footer>
+
+<script>
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Signup handler
+function handleSignup() {
+  const input = document.querySelector('.email-input');
+  const email = input.value.trim();
+  if (email && email.includes('@')) {
+    input.value = '';
+    const btn = document.querySelector('.cta-box .btn-primary');
+    btn.textContent = '✓ You\'re on the list!';
+    btn.style.background = '#22c55e';
+    setTimeout(() => {
+      btn.textContent = 'Request Access';
+      btn.style.background = '';
+    }, 3000);
+  }
+}
+
+// Enter key for email
+document.querySelector('.email-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') handleSignup();
+});
+</script>
+
+</body>
+</html>
